@@ -16,6 +16,7 @@ import officina.service.model.VehicleEntryDTO;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -153,6 +154,48 @@ public class VehicleEntryService {
             result.add(toDTO(entry));
         }
         return result;
+    }
+
+    // Elenco dei veicoli presenti oggi in formato CSV (separatore ";", si apre in Excel)
+    @Transactional
+    public String exportPresentCsv() {
+        List<VehicleEntry> present = entryRepository.findPresentOn(LocalDate.now());
+
+        // Il carattere ﻿ all'inizio serve a Excel per leggere bene gli accenti
+        StringBuilder csv = new StringBuilder("﻿");
+        csv.append("Targa;Nome;Cognome;Telefono;Email;Marca;Modello;Anno;Data ingresso;Inizio lavorazione;Fine lavorazione;Stato\n");
+
+        for (VehicleEntry e : present) {
+            csv.append(csvField(e.getPlate())).append(';')
+               .append(csvField(e.getOwnerFirstName())).append(';')
+               .append(csvField(e.getOwnerLastName())).append(';')
+               .append(csvField(e.getOwnerPhone())).append(';')
+               .append(csvField(e.getOwnerEmail())).append(';')
+               .append(csvField(e.getBrand())).append(';')
+               .append(csvField(e.getModel())).append(';')
+               .append(e.getProductionYear() != null ? e.getProductionYear() : "").append(';')
+               .append(csvDate(e.getEntryDate())).append(';')
+               .append(csvDate(e.getWorkStartDate())).append(';')
+               .append(csvDate(e.getWorkEndDate())).append(';')
+               .append(e.getStatus())
+               .append('\n');
+        }
+        return csv.toString();
+    }
+
+    // Se il testo contiene ; o virgolette o a capo, lo mettiamo tra virgolette
+    private String csvField(String text) {
+        if (text == null) return "";
+        if (text.contains(";") || text.contains("\"") || text.contains("\n") || text.contains("\r")) {
+            return "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
+    }
+
+    // Date nel formato italiano (15/12/2026), che Excel riconosce
+    private String csvDate(LocalDate date) {
+        if (date == null) return "";
+        return date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
     // Si puo' andare solo allo stato dopo o a quello prima. Le date le mette il sistema.

@@ -16,6 +16,7 @@ import officina.service.model.NewVehicleEntryDTO;
 import officina.service.model.StatusChangeDTO;
 import officina.service.model.VehicleEntryDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Path("/api/entries")
@@ -40,6 +41,17 @@ public class VehicleEntryResource {
     public Response getPresent(@QueryParam("date") String date) {
         List<VehicleEntryDTO> present = entryService.findPresent(date);
         return Response.ok(present).build();
+    }
+
+    // Scarica il file CSV dei veicoli presenti oggi
+    @GET
+    @Path("/present/csv")
+    @Produces("text/csv; charset=UTF-8")
+    public Response exportPresentCsv() {
+        String csv = entryService.exportPresentCsv();
+        return Response.ok(csv)
+                .header("Content-Disposition", "attachment; filename=\"veicoli-presenti-" + LocalDate.now() + ".csv\"")
+                .build();
     }
 
     @GET
