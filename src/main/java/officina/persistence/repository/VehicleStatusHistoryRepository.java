@@ -14,4 +14,9 @@ public class VehicleStatusHistoryRepository implements PanacheRepositoryBase<Veh
     public List<VehicleStatusHistory> findByEntry(VehicleEntry entry) {
         return list("vehicleEntry = ?1 ORDER BY changedAt, id", entry);
     }
+
+    // Cancella tutto lo storico di un ingresso (serve prima di cancellare l'ingresso)
+    public void deleteByEntry(VehicleEntry entry) {
+        delete("vehicleEntry = ?1", entry);
+    }
 }

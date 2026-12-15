@@ -70,6 +70,48 @@ public class VehicleEntryService {
         return toDTO(entry);
     }
 
+    // Modifica i dati di proprietario e veicolo. La targa e lo stato non si cambiano da qui.
+    @Transactional
+    public VehicleEntryDTO update(Integer id, NewVehicleEntryDTO dto) {
+        VehicleEntry entry = findEntry(id);
+
+        validateData(dto);
+
+        if (!normalizePlate(dto.getPlate()).equals(entry.getPlate())) {
+            throw new BadRequestException("La targa non si può modificare. Se è sbagliata, cancella l'ingresso e registralo di nuovo.");
+        }
+
+        // La data di ingresso si cambia solo se arriva nella richiesta
+        if (dto.getEntryDate() != null) {
+            if (dto.getEntryDate().isAfter(LocalDate.now())) {
+                throw new BadRequestException("La data di ingresso non può essere nel futuro.");
+            }
+            if (entry.getWorkStartDate() != null && dto.getEntryDate().isAfter(entry.getWorkStartDate())) {
+                throw new BadRequestException("La data di ingresso non può essere dopo l'inizio lavorazione.");
+            }
+            entry.setEntryDate(dto.getEntryDate());
+        }
+
+        entry.setOwnerFirstName(dto.getOwnerFirstName().strip());
+        entry.setOwnerLastName(dto.getOwnerLastName().strip());
+        entry.setOwnerPhone(cleanOptional(dto.getOwnerPhone()));
+        entry.setOwnerEmail(cleanOptional(dto.getOwnerEmail()));
+        entry.setBrand(dto.getBrand().strip());
+        entry.setModel(dto.getModel().strip());
+        entry.setProductionYear(dto.getProductionYear());
+
+        return toDTO(entry);
+    }
+
+    // Cancella l'ingresso e il suo storico. Prima lo storico, perche' dipende dall'ingresso.
+    @Transactional
+    public void delete(Integer id) {
+        VehicleEntry entry = findEntry(id);
+
+        historyRepository.deleteByEntry(entry);
+        entryRepository.delete(entry);
+    }
+
     @Transactional
     public VehicleEntryDTO getById(Integer id) {
         VehicleEntry entry = findEntry(id);

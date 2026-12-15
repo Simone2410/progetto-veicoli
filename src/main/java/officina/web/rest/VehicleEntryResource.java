@@ -1,6 +1,7 @@
 package officina.web.rest;
 
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -36,6 +37,20 @@ public class VehicleEntryResource {
     public Response getEntry(@PathParam("id") Integer id) {
         VehicleEntryDTO entry = entryService.getById(id);
         return Response.ok(entry).build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    public Response updateEntry(@PathParam("id") Integer id, NewVehicleEntryDTO dto) {
+        VehicleEntryDTO saved = entryService.update(id, dto);
+        return Response.ok(saved).build();
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response deleteEntry(@PathParam("id") Integer id) {
+        entryService.delete(id);
+        return Response.noContent().build();
     }
 
     @PUT
