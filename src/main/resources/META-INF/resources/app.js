@@ -28,26 +28,78 @@ function formatDateTime(text) {
     return new Date(text).toLocaleString("it-IT");
 }
 
+function nomeStato(stato) {
+    return stato.replace("_", " ");
+}
+
 function statoBadge(stato) {
-    return '<span class="badge ' + stato + '">' + stato.replace("_", " ") + "</span>";
+    return '<span class="badge ' + stato + '">' + nomeStato(stato) + "</span>";
 }
 
-// ---------- Banner ----------
+// ---------- Notifiche (toast) ----------
 
-let bannerTimer;
+// Mostra una notifica in alto a destra. tipo: "ok" (verde) oppure "error" (rossa).
+// Sparisce da sola dopo qualche secondo, oppure si chiude con la X.
+function showToast(text, tipo) {
+    const durata = tipo === "ok" ? 4000 : 7000;
 
-function showBanner(text, tipo) {
-    el("banner-text").textContent = text;
-    el("banner").className = "banner " + tipo;
-    clearTimeout(bannerTimer);
-    // Le conferme spariscono da sole, gli errori restano finche' non li chiudi
-    if (tipo === "ok") {
-        bannerTimer = setTimeout(hideBanner, 4000);
-    }
+    const toast = document.createElement("div");
+    toast.className = "toast " + tipo;
+    toast.style.setProperty("--durata", durata + "ms");
+    toast.innerHTML =
+        '<div class="toast-icon">' + (tipo === "ok" ? "&#10003;" : "!") + "</div>"
+        + '<div class="toast-body"><strong>' + (tipo === "ok" ? "Fatto" : "Attenzione") + "</strong><span></span></div>"
+        + '<button class="toast-close" type="button" aria-label="Chiudi">&times;</button>';
+
+    // textContent e non innerHTML: il messaggio e' mostrato come semplice testo
+    toast.querySelector("span").textContent = text;
+    toast.querySelector("button").addEventListener("click", function () {
+        closeToast(toast);
+    });
+
+    el("toasts").appendChild(toast);
+    setTimeout(function () {
+        closeToast(toast);
+    }, durata);
 }
 
-function hideBanner() {
-    el("banner").className = "banner hidden";
+function closeToast(toast) {
+    if (!toast.isConnected || toast.classList.contains("leaving")) return;
+    toast.classList.add("leaving");
+    setTimeout(function () {
+        toast.remove();
+    }, 250);
+}
+
+// ---------- Finestra di conferma ----------
+
+// Mostra la finestra e restituisce true (Elimina) o false (Annulla)
+function askConfirm(titolo, testo, etichettaOk) {
+    return new Promise(function (resolve) {
+        el("modal-title").textContent = titolo;
+        el("modal-text").textContent = testo;
+        el("modal-ok").textContent = etichettaOk;
+        el("modal").className = "modal-backdrop";
+        el("modal-cancel").focus();
+
+        function chiudi(risultato) {
+            el("modal").className = "modal-backdrop hidden";
+            document.removeEventListener("keydown", suTasto);
+            resolve(risultato);
+        }
+
+        function suTasto(event) {
+            if (event.key === "Escape") chiudi(false);
+        }
+
+        el("modal-ok").onclick = function () { chiudi(true); };
+        el("modal-cancel").onclick = function () { chiudi(false); };
+        // un clic sullo sfondo scuro equivale ad Annulla
+        el("modal").onclick = function (event) {
+            if (event.target === el("modal")) chiudi(false);
+        };
+        document.addEventListener("keydown", suTasto);
+    });
 }
 
 // ---------- Chiamate all'API ----------
@@ -93,7 +145,7 @@ async function loadPresent() {
         const list = await callApi("/api/entries/present?date=" + date);
         renderPresent(list);
     } catch (e) {
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 }
 
@@ -106,27 +158,29 @@ function renderPresent(list) {
         const next = pos < STATI.length - 1 ? STATI[pos + 1] : null;
 
         html += "<tr>"
-            + "<td><strong>" + esc(entry.plate) + "</strong></td>"
-            + "<td>" + esc(entry.ownerFirstName) + " " + esc(entry.ownerLastName) + "</td>"
-            + "<td>" + esc(entry.brand) + " " + esc(entry.model) + "</td>"
-            + "<td>" + formatDate(entry.entryDate) + "</td>"
-            + "<td>" + formatDate(entry.workStartDate) + "</td>"
-            + "<td>" + formatDate(entry.workEndDate) + "</td>"
-            + "<td>" + statoBadge(entry.status) + "</td>"
-            + '<td class="actions">'
-            + '<button data-action="status" data-id="' + entry.id + '" data-target="' + prev + '"'
-            + (prev ? ' title="Torna a ' + prev + '"' : " disabled") + ">&lsaquo; Indietro</button>"
-            + '<button data-action="status" data-id="' + entry.id + '" data-target="' + next + '"'
-            + (next ? ' title="Vai a ' + next + '"' : " disabled") + ">Avanti &rsaquo;</button>"
-            + '<button class="secondary" data-action="edit" data-id="' + entry.id + '">Modifica</button>'
-            + '<button class="secondary" data-action="history" data-plate="' + esc(entry.plate) + '">Storia</button>'
-            + '<button class="danger" data-action="delete" data-id="' + entry.id + '">Elimina</button>'
-            + "</td>"
+            + '<td data-label="Targa"><span class="plate">' + esc(entry.plate) + "</span></td>"
+            + '<td data-label="Proprietario">' + esc(entry.ownerFirstName) + " " + esc(entry.ownerLastName) + "</td>"
+            + '<td data-label="Veicolo">' + esc(entry.brand) + " " + esc(entry.model) + "</td>"
+            + '<td data-label="Ingresso">' + formatDate(entry.entryDate) + "</td>"
+            + '<td data-label="Inizio lav.">' + formatDate(entry.workStartDate) + "</td>"
+            + '<td data-label="Fine lav.">' + formatDate(entry.workEndDate) + "</td>"
+            + '<td data-label="Stato">' + statoBadge(entry.status) + "</td>"
+            + '<td class="actions-cell"><div class="actions">'
+            + '<button class="ghost small" data-action="status" data-id="' + entry.id + '" data-target="' + prev + '"'
+            + (prev ? ' title="Torna a ' + nomeStato(prev) + '"' : " disabled") + ">&lsaquo; Indietro</button>"
+            + '<button class="small" data-action="status" data-id="' + entry.id + '" data-target="' + next + '"'
+            + (next ? ' title="Vai a ' + nomeStato(next) + '"' : " disabled") + ">Avanti &rsaquo;</button>"
+            + '<button class="ghost small" data-action="edit" data-id="' + entry.id + '">Modifica</button>'
+            + '<button class="ghost small" data-action="history" data-plate="' + esc(entry.plate) + '">Storia</button>'
+            + '<button class="danger-ghost small" data-action="delete" data-id="' + entry.id
+            + '" data-plate="' + esc(entry.plate) + '">Elimina</button>'
+            + "</div></td>"
             + "</tr>";
     }
 
     el("present-body").innerHTML = html;
-    el("present-empty").className = list.length === 0 ? "" : "hidden";
+    el("present-empty").className = list.length === 0 ? "empty" : "empty hidden";
+    el("present-count").textContent = list.length + (list.length === 1 ? " veicolo" : " veicoli");
 }
 
 // Un solo "ascoltatore" per tutti i pulsanti della tabella
@@ -138,29 +192,33 @@ el("present-body").addEventListener("click", function (event) {
     if (action === "status") changeStatus(button.dataset.id, button.dataset.target);
     if (action === "edit") startEdit(button.dataset.id);
     if (action === "history") showHistoryOf(button.dataset.plate);
-    if (action === "delete") deleteEntry(button.dataset.id);
+    if (action === "delete") deleteEntry(button.dataset.id, button.dataset.plate);
 });
 
 async function changeStatus(id, newStatus) {
     try {
         await callApi("/api/entries/" + id + "/status", jsonOptions("PUT", {status: newStatus}));
-        showBanner("Stato aggiornato: " + newStatus.replace("_", " ") + ".", "ok");
+        showToast("Stato aggiornato: " + nomeStato(newStatus) + ".", "ok");
         loadPresent();
     } catch (e) {
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 }
 
-async function deleteEntry(id) {
-    if (!confirm("Vuoi davvero eliminare questo ingresso? Verra' cancellato anche il suo storico.")) return;
+async function deleteEntry(id, plate) {
+    const confermato = await askConfirm(
+        "Eliminare l'ingresso " + plate + "?",
+        "Verrà cancellato anche il suo storico dei cambi di stato. L'operazione non si può annullare.",
+        "Elimina");
+    if (!confermato) return;
 
     try {
         await callApi("/api/entries/" + id, {method: "DELETE"});
-        showBanner("Ingresso eliminato.", "ok");
+        showToast("Ingresso " + plate + " eliminato.", "ok");
         resetForm();
         loadPresent();
     } catch (e) {
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 }
 
@@ -183,10 +241,11 @@ async function startEdit(id) {
 
         el("form-title").textContent = "Modifica ingresso (targa " + entry.plate + ")";
         el("btn-save").textContent = "Salva modifiche";
-        el("btn-cancel").className = "secondary";
+        el("btn-cancel").className = "ghost";
+        el("form-section").classList.add("editing");
         el("form-section").scrollIntoView({behavior: "smooth"});
     } catch (e) {
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 }
 
@@ -197,7 +256,8 @@ function resetForm() {
     el("f-plate").readOnly = false;
     el("form-title").textContent = "Nuovo ingresso";
     el("btn-save").textContent = "Salva ingresso";
-    el("btn-cancel").className = "secondary hidden";
+    el("btn-cancel").className = "ghost hidden";
+    el("form-section").classList.remove("editing");
 }
 
 el("btn-cancel").addEventListener("click", resetForm);
@@ -222,15 +282,15 @@ el("entry-form").addEventListener("submit", async function (event) {
     try {
         if (id) {
             await callApi("/api/entries/" + id, jsonOptions("PUT", data));
-            showBanner("Ingresso modificato.", "ok");
+            showToast("Ingresso modificato.", "ok");
         } else {
             await callApi("/api/entries", jsonOptions("POST", data));
-            showBanner("Ingresso registrato.", "ok");
+            showToast("Ingresso registrato.", "ok");
         }
         resetForm();
         loadPresent();
     } catch (e) {
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 });
 
@@ -239,7 +299,7 @@ el("entry-form").addEventListener("submit", async function (event) {
 async function searchHistory() {
     const plate = el("history-plate").value.trim();
     if (plate === "") {
-        showBanner("Scrivi una targa da cercare.", "error");
+        showToast("Scrivi una targa da cercare.", "error");
         return;
     }
 
@@ -248,7 +308,7 @@ async function searchHistory() {
         renderHistory(list);
     } catch (e) {
         el("history-result").innerHTML = "";
-        showBanner(e.message, "error");
+        showToast(e.message, "error");
     }
 }
 
@@ -267,15 +327,15 @@ function renderHistory(list) {
             + "<p>Proprietario: " + esc(entry.ownerFirstName) + " " + esc(entry.ownerLastName) + "</p>"
             + "<p>Veicolo: " + esc(entry.brand) + " " + esc(entry.model) + "</p>"
             + "<p>Inizio lavorazione: " + formatDate(entry.workStartDate)
-            + " - Fine lavorazione: " + formatDate(entry.workEndDate)
-            + " - Ritiro: " + formatDate(entry.pickupDate) + "</p>"
-            + "<p><strong>Cambi di stato:</strong></p><ul>";
+            + " &middot; Fine lavorazione: " + formatDate(entry.workEndDate)
+            + " &middot; Ritiro: " + formatDate(entry.pickupDate) + "</p>"
+            + '<ul class="timeline">';
 
         for (const change of entry.history) {
             const testo = change.oldStatus === null
-                ? "Ingresso registrato come " + change.newStatus.replace("_", " ")
-                : change.oldStatus.replace("_", " ") + " &rarr; " + change.newStatus.replace("_", " ");
-            html += "<li>" + testo + " (" + formatDateTime(change.changedAt) + ")</li>";
+                ? "Ingresso registrato come " + nomeStato(change.newStatus)
+                : nomeStato(change.oldStatus) + " &rarr; " + nomeStato(change.newStatus);
+            html += "<li>" + testo + "<small>" + formatDateTime(change.changedAt) + "</small></li>";
         }
 
         html += "</ul></div>";
@@ -291,7 +351,6 @@ el("history-plate").addEventListener("keydown", function (event) {
 
 // ---------- Avvio della pagina ----------
 
-el("banner-close").addEventListener("click", hideBanner);
 el("btn-refresh").addEventListener("click", loadPresent);
 el("present-date").addEventListener("change", loadPresent);
 

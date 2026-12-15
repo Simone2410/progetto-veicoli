@@ -8,51 +8,79 @@
 </head>
 <body>
 
-<!-- Banner per i messaggi: rosso per gli errori, verde per le conferme -->
-<div id="banner" class="banner hidden">
-    <span id="banner-text"></span>
-    <button id="banner-close" type="button" title="Chiudi">&times;</button>
+<!-- Qui compaiono le notifiche: verdi per le conferme, rosse per gli errori -->
+<div id="toasts"></div>
+
+<!-- Finestra di conferma (la usiamo per l'eliminazione) -->
+<div id="modal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-icon">&#9888;</div>
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div class="modal-buttons">
+            <button id="modal-cancel" type="button" class="ghost">Annulla</button>
+            <button id="modal-ok" type="button" class="danger">Elimina</button>
+        </div>
+    </div>
 </div>
 
 <header>
-    <h1>Officina - Gestione veicoli</h1>
+    <div class="header-inner">
+        <div class="logo">&#128295;</div>
+        <div>
+            <h1>Officina</h1>
+            <p>Gestione dei veicoli in officina</p>
+        </div>
+    </div>
 </header>
 
 <main>
 
     <!-- 1. Veicoli presenti -->
     <section>
-        <h2>Veicoli presenti in officina</h2>
+        <div class="section-head">
+            <h2>Veicoli presenti in officina</h2>
+            <span id="present-count" class="counter">0 veicoli</span>
+        </div>
+
         <div class="toolbar">
             <label>Giorno
                 <input type="date" id="present-date">
             </label>
-            <button id="btn-refresh" type="button">Aggiorna</button>
-            <a id="btn-csv" class="button" href="/api/entries/present/csv">Scarica CSV (presenti oggi)</a>
+            <button id="btn-refresh" type="button" class="ghost">Aggiorna</button>
+            <span class="spacer"></span>
+            <a id="btn-csv" class="button ghost" href="/api/entries/present/csv">&#11015; Scarica CSV (presenti oggi)</a>
         </div>
 
-        <table>
-            <thead>
-            <tr>
-                <th>Targa</th>
-                <th>Proprietario</th>
-                <th>Veicolo</th>
-                <th>Ingresso</th>
-                <th>Inizio lav.</th>
-                <th>Fine lav.</th>
-                <th>Stato</th>
-                <th>Azioni</th>
-            </tr>
-            </thead>
-            <tbody id="present-body"></tbody>
-        </table>
-        <p id="present-empty" class="hidden">Nessun veicolo presente in questo giorno.</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Targa</th>
+                    <th>Proprietario</th>
+                    <th>Veicolo</th>
+                    <th>Ingresso</th>
+                    <th>Inizio lav.</th>
+                    <th>Fine lav.</th>
+                    <th>Stato</th>
+                    <th>Azioni</th>
+                </tr>
+                </thead>
+                <tbody id="present-body"></tbody>
+            </table>
+        </div>
+        <div id="present-empty" class="empty hidden">
+            <span class="big">&#128663;</span>
+            Nessun veicolo presente in questo giorno.
+        </div>
     </section>
 
     <!-- 2. Nuovo ingresso / modifica -->
     <section id="form-section">
-        <h2 id="form-title">Nuovo ingresso</h2>
-        <!-- novalidate: i controlli li fa il server e gli errori compaiono nel banner -->
+        <div class="section-head">
+            <h2 id="form-title">Nuovo ingresso</h2>
+        </div>
+        <!-- novalidate: i controlli li fa il server e gli errori compaiono nelle notifiche -->
         <form id="entry-form" novalidate>
             <input type="hidden" id="f-id">
 
@@ -86,14 +114,16 @@
 
             <div class="form-buttons">
                 <button type="submit" id="btn-save">Salva ingresso</button>
-                <button type="button" id="btn-cancel" class="secondary hidden">Annulla modifica</button>
+                <button type="button" id="btn-cancel" class="ghost hidden">Annulla modifica</button>
             </div>
         </form>
     </section>
 
     <!-- 3. Storia di un veicolo -->
     <section id="history-section">
-        <h2>Storia di un veicolo</h2>
+        <div class="section-head">
+            <h2>Storia di un veicolo</h2>
+        </div>
         <div class="toolbar">
             <label>Targa
                 <input type="text" id="history-plate" placeholder="AB123CD">
