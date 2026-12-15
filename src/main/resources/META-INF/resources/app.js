@@ -36,8 +36,6 @@ function statoBadge(stato) {
     return '<span class="badge ' + stato + '">' + nomeStato(stato) + "</span>";
 }
 
-// ---------- Notifiche (toast) ----------
-
 // Mostra una notifica in alto a destra. tipo: "ok" (verde) oppure "error" (rossa).
 // Sparisce da sola dopo qualche secondo, oppure si chiude con la X.
 function showToast(text, tipo) {
@@ -71,8 +69,6 @@ function closeToast(toast) {
     }, 250);
 }
 
-// ---------- Finestra di conferma ----------
-
 // Mostra la finestra e restituisce true (Elimina) o false (Annulla)
 function askConfirm(titolo, testo, etichettaOk) {
     return new Promise(function (resolve) {
@@ -101,8 +97,6 @@ function askConfirm(titolo, testo, etichettaOk) {
         document.addEventListener("keydown", suTasto);
     });
 }
-
-// ---------- Chiamate all'API ----------
 
 function jsonOptions(method, data) {
     return {
@@ -136,8 +130,6 @@ async function callApi(url, options) {
     }
     return body;
 }
-
-// ---------- Veicoli presenti ----------
 
 async function loadPresent() {
     try {
@@ -222,8 +214,6 @@ async function deleteEntry(id, plate) {
     }
 }
 
-// ---------- Modulo: nuovo ingresso e modifica ----------
-
 async function startEdit(id) {
     try {
         const entry = await callApi("/api/entries/" + id);
@@ -294,8 +284,6 @@ el("entry-form").addEventListener("submit", async function (event) {
     }
 });
 
-// ---------- Storia di un veicolo ----------
-
 async function searchHistory() {
     const plate = el("history-plate").value.trim();
     if (plate === "") {
@@ -348,8 +336,6 @@ el("btn-history").addEventListener("click", searchHistory);
 el("history-plate").addEventListener("keydown", function (event) {
     if (event.key === "Enter") searchHistory();
 });
-
-// ---------- Avvio della pagina ----------
 
 el("btn-refresh").addEventListener("click", loadPresent);
 el("present-date").addEventListener("change", loadPresent);

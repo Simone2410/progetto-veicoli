@@ -16,7 +16,6 @@ public class VehicleStatusHistory {
     @JoinColumn(name = "vehicle_entry_id", nullable = false)
     private VehicleEntry vehicleEntry;
 
-    // Vuoto alla creazione dell'ingresso (non c'era uno stato prima)
     @Enumerated(EnumType.STRING)
     @Column(name = "old_status")
     private VehicleEntry.Status oldStatus;

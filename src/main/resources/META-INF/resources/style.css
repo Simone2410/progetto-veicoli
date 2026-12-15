@@ -1,4 +1,3 @@
-/* ---------- Colori e misure (si cambiano qui) ---------- */
 :root {
     --bg: #f1f5f9;
     --card: #ffffff;
@@ -29,7 +28,6 @@ body {
     display: none !important;
 }
 
-/* ---------- Intestazione ---------- */
 header {
     background: linear-gradient(135deg, #312e81, #4f46e5 60%, #6366f1);
     color: white;
@@ -72,7 +70,6 @@ main {
     padding: 0 16px;
 }
 
-/* ---------- Schede ---------- */
 section {
     background: var(--card);
     border-radius: var(--radius);
@@ -110,7 +107,6 @@ h2 {
     border-radius: 999px;
 }
 
-/* ---------- Pulsanti ---------- */
 button, .button {
     font-family: inherit;
     background: var(--primary);
@@ -188,7 +184,6 @@ button.small {
     border-radius: 8px;
 }
 
-/* ---------- Campi ---------- */
 input {
     font-family: inherit;
     width: 100%;
@@ -240,7 +235,6 @@ label input {
     flex: 1;
 }
 
-/* ---------- Modulo ---------- */
 form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -254,7 +248,6 @@ form {
     flex-wrap: wrap;
 }
 
-/* ---------- Tabella ---------- */
 .table-wrap {
     overflow-x: auto;
     margin-top: 16px;
@@ -316,7 +309,6 @@ tbody tr:hover {
     margin-bottom: 6px;
 }
 
-/* ---------- Etichette degli stati ---------- */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -342,7 +334,6 @@ tbody tr:hover {
 .badge.PRONTO { background: #dcfce7; color: #15803d; }
 .badge.RITIRATO { background: #1e293b; color: white; }
 
-/* ---------- Storia ---------- */
 .history-card {
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -395,7 +386,6 @@ tbody tr:hover {
     color: var(--muted);
 }
 
-/* ---------- Notifiche (toast) ---------- */
 #toasts {
     position: fixed;
     top: 20px;
@@ -491,7 +481,6 @@ button.toast-close:hover {
     to { width: 0; }
 }
 
-/* ---------- Finestra di conferma ---------- */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -560,7 +549,6 @@ button.toast-close:hover {
     to { opacity: 1; transform: scale(1); }
 }
 
-/* ---------- Telefono e schermi piccoli ---------- */
 @media (max-width: 760px) {
     header {
         padding: 22px 16px 48px;
@@ -587,7 +575,6 @@ button.toast-close:hover {
         display: none;
     }
 
-    /* La tabella diventa un elenco di schede, una per veicolo */
     .table-wrap {
         overflow: visible;
     }

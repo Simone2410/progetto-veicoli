@@ -8,10 +8,8 @@
 </head>
 <body>
 
-<!-- Qui compaiono le notifiche: verdi per le conferme, rosse per gli errori -->
 <div id="toasts"></div>
 
-<!-- Finestra di conferma (la usiamo per l'eliminazione) -->
 <div id="modal" class="modal-backdrop hidden">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-icon">&#9888;</div>
@@ -36,7 +34,6 @@
 
 <main>
 
-    <!-- 1. Veicoli presenti -->
     <section>
         <div class="section-head">
             <h2>Veicoli presenti in officina</h2>
@@ -75,12 +72,10 @@
         </div>
     </section>
 
-    <!-- 2. Nuovo ingresso / modifica -->
     <section id="form-section">
         <div class="section-head">
             <h2 id="form-title">Nuovo ingresso</h2>
         </div>
-        <!-- novalidate: i controlli li fa il server e gli errori compaiono nelle notifiche -->
         <form id="entry-form" novalidate>
             <input type="hidden" id="f-id">
 
@@ -119,7 +114,6 @@
         </form>
     </section>
 
-    <!-- 3. Storia di un veicolo -->
     <section id="history-section">
         <div class="section-head">
             <h2>Storia di un veicolo</h2>

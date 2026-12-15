@@ -8,7 +8,6 @@ import java.time.LocalDate;
 @Table(name = "vehicle_entry")
 public class VehicleEntry {
 
-    // Gli stati nell'ordine in cui avviene la lavorazione
     public enum Status {
         ARRIVATO, ACCETTATO, IN_LAVORAZIONE, PRONTO, RITIRATO
     }
