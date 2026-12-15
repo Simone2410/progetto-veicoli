@@ -8,7 +8,6 @@ import jakarta.ws.rs.ext.Provider;
 
 import java.util.Map;
 
-// Trasforma ogni errore (400, 404, 409...) in {"errore": "messaggio"}
 @Provider
 public class ApiExceptionMapper implements ExceptionMapper<WebApplicationException> {
 

@@ -8,12 +8,15 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import officina.service.VehicleEntryService;
 import officina.service.model.NewVehicleEntryDTO;
 import officina.service.model.StatusChangeDTO;
 import officina.service.model.VehicleEntryDTO;
+
+import java.util.List;
 
 @Path("/api/entries")
 @Produces(MediaType.APPLICATION_JSON)
@@ -30,6 +33,13 @@ public class VehicleEntryResource {
     public Response createEntry(NewVehicleEntryDTO dto) {
         VehicleEntryDTO created = entryService.create(dto);
         return Response.status(Response.Status.CREATED).entity(created).build();
+    }
+
+    @GET
+    @Path("/present")
+    public Response getPresent(@QueryParam("date") String date) {
+        List<VehicleEntryDTO> present = entryService.findPresent(date);
+        return Response.ok(present).build();
     }
 
     @GET

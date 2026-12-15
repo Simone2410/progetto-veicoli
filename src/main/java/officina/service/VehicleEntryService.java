@@ -16,6 +16,8 @@ import officina.service.model.VehicleEntryDTO;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 @ApplicationScoped
@@ -116,6 +118,41 @@ public class VehicleEntryService {
     public VehicleEntryDTO getById(Integer id) {
         VehicleEntry entry = findEntry(id);
         return toDTO(entry);
+    }
+
+    // Storia di un veicolo: tutti i suoi ingressi (dal piu' recente), ognuno con i cambi di stato
+    @Transactional
+    public List<VehicleEntryDTO> getHistoryByPlate(String plate) {
+        List<VehicleEntry> entries = entryRepository.findByPlate(normalizePlate(plate));
+        if (entries.isEmpty()) {
+            throw new NotFoundException("Nessun ingresso trovato per questa targa.");
+        }
+        return toDTOList(entries);
+    }
+
+    // Veicoli presenti in officina nel giorno indicato (formato AAAA-MM-GG). Senza data: oggi.
+    @Transactional
+    public List<VehicleEntryDTO> findPresent(String dateText) {
+        LocalDate day = LocalDate.now();
+        if (!isBlank(dateText)) {
+            try {
+                day = LocalDate.parse(dateText.strip());
+            } catch (DateTimeParseException e) {
+                throw new BadRequestException("La data non è valida. Usa il formato AAAA-MM-GG, es. 2026-12-15.");
+            }
+        }
+        if (day.isAfter(LocalDate.now())) {
+            throw new BadRequestException("La data non può essere nel futuro.");
+        }
+        return toDTOList(entryRepository.findPresentOn(day));
+    }
+
+    private List<VehicleEntryDTO> toDTOList(List<VehicleEntry> entries) {
+        List<VehicleEntryDTO> result = new ArrayList<>();
+        for (VehicleEntry entry : entries) {
+            result.add(toDTO(entry));
+        }
+        return result;
     }
 
     // Si puo' andare solo allo stato dopo o a quello prima. Le date le mette il sistema.
