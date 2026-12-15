@@ -1,13 +1,17 @@
 package officina.web.rest;
 
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import officina.service.VehicleEntryService;
 import officina.service.model.NewVehicleEntryDTO;
+import officina.service.model.StatusChangeDTO;
 import officina.service.model.VehicleEntryDTO;
 
 @Path("/api/entries")
@@ -25,5 +29,19 @@ public class VehicleEntryResource {
     public Response createEntry(NewVehicleEntryDTO dto) {
         VehicleEntryDTO created = entryService.create(dto);
         return Response.status(Response.Status.CREATED).entity(created).build();
+    }
+
+    @GET
+    @Path("/{id}")
+    public Response getEntry(@PathParam("id") Integer id) {
+        VehicleEntryDTO entry = entryService.getById(id);
+        return Response.ok(entry).build();
+    }
+
+    @PUT
+    @Path("/{id}/status")
+    public Response changeStatus(@PathParam("id") Integer id, StatusChangeDTO dto) {
+        VehicleEntryDTO updated = entryService.changeStatus(id, dto);
+        return Response.ok(updated).build();
     }
 }

@@ -4,12 +4,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ClientErrorException;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
 import officina.persistence.entity.VehicleEntry;
 import officina.persistence.entity.VehicleStatusHistory;
 import officina.persistence.repository.VehicleEntryRepository;
 import officina.persistence.repository.VehicleStatusHistoryRepository;
 import officina.service.model.NewVehicleEntryDTO;
+import officina.service.model.StatusChangeDTO;
 import officina.service.model.VehicleEntryDTO;
 
 import java.time.LocalDate;
@@ -66,6 +68,73 @@ public class VehicleEntryService {
         saveHistory(entry, null, VehicleEntry.Status.ARRIVATO);
 
         return toDTO(entry);
+    }
+
+    @Transactional
+    public VehicleEntryDTO getById(Integer id) {
+        VehicleEntry entry = findEntry(id);
+        return toDTO(entry);
+    }
+
+    // Si puo' andare solo allo stato dopo o a quello prima. Le date le mette il sistema.
+    @Transactional
+    public VehicleEntryDTO changeStatus(Integer id, StatusChangeDTO dto) {
+        VehicleEntry entry = findEntry(id);
+
+        if (isBlank(dto.getStatus())) {
+            throw new BadRequestException("Lo stato è obbligatorio.");
+        }
+
+        VehicleEntry.Status newStatus;
+        try {
+            newStatus = VehicleEntry.Status.valueOf(dto.getStatus().strip().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Stato non valido. Gli stati possibili sono: ARRIVATO, ACCETTATO, IN_LAVORAZIONE, PRONTO, RITIRATO.");
+        }
+
+        VehicleEntry.Status oldStatus = entry.getStatus();
+
+        // La posizione nell'enum dice di quanti passi ci muoviamo: +1 avanti, -1 indietro
+        int step = newStatus.ordinal() - oldStatus.ordinal();
+        if (step != 1 && step != -1) {
+            throw new BadRequestException("Dallo stato " + oldStatus
+                    + " si può passare solo allo stato successivo o a quello precedente.");
+        }
+
+        if (step == 1) {
+            // Avanti: scriviamo la data di oggi per il nuovo stato
+            setStatusDate(entry, newStatus, LocalDate.now());
+        } else {
+            // Indietro da RITIRATO: la targa non deve avere un altro ingresso aperto
+            if (oldStatus == VehicleEntry.Status.RITIRATO
+                    && entryRepository.findOpenByPlate(entry.getPlate()).isPresent()) {
+                throw new ClientErrorException("Non si può tornare indietro: questa targa ha già un altro ingresso in officina.",
+                        Response.Status.CONFLICT);
+            }
+            // Indietro: cancelliamo la data dello stato che lasciamo
+            setStatusDate(entry, oldStatus, null);
+        }
+
+        entry.setStatus(newStatus);
+        saveHistory(entry, oldStatus, newStatus);
+
+        return toDTO(entry);
+    }
+
+    // Collega ogni stato alla sua data. ARRIVATO e ACCETTATO non hanno una data.
+    private void setStatusDate(VehicleEntry entry, VehicleEntry.Status status, LocalDate date) {
+        switch (status) {
+            case IN_LAVORAZIONE -> entry.setWorkStartDate(date);
+            case PRONTO -> entry.setWorkEndDate(date);
+            case RITIRATO -> entry.setPickupDate(date);
+            default -> { }
+        }
+    }
+
+    // Cerca un ingresso per id: se non esiste, errore 404
+    private VehicleEntry findEntry(Integer id) {
+        return entryRepository.findByIdOptional(id)
+                .orElseThrow(() -> new NotFoundException("Ingresso non trovato."));
     }
 
     // Controlli sui dati obbligatori e sui formati (la targa e la data si controllano a parte)
