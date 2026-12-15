@@ -1,4 +1,4 @@
-package officina.web.rest;
+package officina.resource;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;

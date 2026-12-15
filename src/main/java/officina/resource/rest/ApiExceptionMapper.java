@@ -1,4 +1,4 @@
-package officina.web.rest;
+package officina.resource.rest;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;

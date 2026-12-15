@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Officina - Gestione veicoli</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Banner per i messaggi: rosso per gli errori, verde per le conferme -->
+<div id="banner" class="banner hidden">
+    <span id="banner-text"></span>
+    <button id="banner-close" type="button" title="Chiudi">&times;</button>
+</div>
+
+<header>
+    <h1>Officina - Gestione veicoli</h1>
+</header>
+
+<main>
+
+    <!-- 1. Veicoli presenti -->
+    <section>
+        <h2>Veicoli presenti in officina</h2>
+        <div class="toolbar">
+            <label>Giorno
+                <input type="date" id="present-date">
+            </label>
+            <button id="btn-refresh" type="button">Aggiorna</button>
+            <a id="btn-csv" class="button" href="/api/entries/present/csv">Scarica CSV (presenti oggi)</a>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Targa</th>
+                <th>Proprietario</th>
+                <th>Veicolo</th>
+                <th>Ingresso</th>
+                <th>Inizio lav.</th>
+                <th>Fine lav.</th>
+                <th>Stato</th>
+                <th>Azioni</th>
+            </tr>
+            </thead>
+            <tbody id="present-body"></tbody>
+        </table>
+        <p id="present-empty" class="hidden">Nessun veicolo presente in questo giorno.</p>
+    </section>
+
+    <!-- 2. Nuovo ingresso / modifica -->
+    <section id="form-section">
+        <h2 id="form-title">Nuovo ingresso</h2>
+        <!-- novalidate: i controlli li fa il server e gli errori compaiono nel banner -->
+        <form id="entry-form" novalidate>
+            <input type="hidden" id="f-id">
+
+            <label>Targa *
+                <input type="text" id="f-plate" placeholder="AB123CD">
+            </label>
+            <label>Nome proprietario *
+                <input type="text" id="f-first">
+            </label>
+            <label>Cognome proprietario *
+                <input type="text" id="f-last">
+            </label>
+            <label>Telefono
+                <input type="text" id="f-phone">
+            </label>
+            <label>Email
+                <input type="text" id="f-email">
+            </label>
+            <label>Marca *
+                <input type="text" id="f-brand">
+            </label>
+            <label>Modello *
+                <input type="text" id="f-model">
+            </label>
+            <label>Anno di produzione
+                <input type="number" id="f-year">
+            </label>
+            <label>Data di ingresso (vuota = oggi)
+                <input type="date" id="f-entry">
+            </label>
+
+            <div class="form-buttons">
+                <button type="submit" id="btn-save">Salva ingresso</button>
+                <button type="button" id="btn-cancel" class="secondary hidden">Annulla modifica</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- 3. Storia di un veicolo -->
+    <section id="history-section">
+        <h2>Storia di un veicolo</h2>
+        <div class="toolbar">
+            <label>Targa
+                <input type="text" id="history-plate" placeholder="AB123CD">
+            </label>
+            <button id="btn-history" type="button">Cerca</button>
+        </div>
+        <div id="history-result"></div>
+    </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

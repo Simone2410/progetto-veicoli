@@ -1,4 +1,4 @@
-package officina.web.rest;
+package officina.resource;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
