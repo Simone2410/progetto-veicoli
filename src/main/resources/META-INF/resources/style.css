@@ -39,6 +39,7 @@ header {
     margin: 0 auto;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 14px;
 }
 
@@ -62,6 +63,35 @@ header p {
     margin: 2px 0 0 0;
     opacity: 0.85;
     font-size: 14px;
+}
+
+/* ---------- Menu di navigazione ---------- */
+.nav {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.nav a {
+    color: white;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    opacity: 0.85;
+    transition: background 0.15s;
+}
+
+.nav a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1;
+}
+
+.nav a.active {
+    background: rgba(255, 255, 255, 0.22);
+    opacity: 1;
 }
 
 main {
@@ -556,6 +586,18 @@ button.toast-close:hover {
 
     header h1 {
         font-size: 20px;
+    }
+
+    .nav {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .nav a {
+        flex: 1;
+        text-align: center;
+        padding: 9px 6px;
+        font-size: 13px;
     }
 
     section {

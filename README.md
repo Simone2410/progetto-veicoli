@@ -130,7 +130,11 @@ src/main/java/officina/
   resource                        endpoint REST
 src/main/resources/
   application.properties          configurazione (legge i valori dal file .env)
-  META-INF/resources              pagina web (index.html, style.css, app.js)
+  META-INF/resources              pagine web:
+    index.html + home.js          veicoli presenti
+    new-entry.html + new-entry.js nuovo ingresso e modifica
+    history.html + history.js     storico di un veicolo
+    common.js, style.css          funzioni e stile condivisi
 Dockerfile                        immagine dell'applicazione
 docker-compose.yaml               applicazione e database insieme
 .env.example                      esempio del file .env (valori finti)

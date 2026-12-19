@@ -29,6 +29,11 @@
             <h1>Officina</h1>
             <p>Gestione dei veicoli in officina</p>
         </div>
+        <nav class="nav">
+            <a href="index.html" class="active">&#128663; Presenti</a>
+            <a href="new-entry.html">&#128221; Nuovo ingresso</a>
+            <a href="history.html">&#128203; Storico</a>
+        </nav>
     </div>
 </header>
 
@@ -46,6 +51,7 @@
             </label>
             <button id="btn-refresh" type="button" class="ghost">Aggiorna</button>
             <span class="spacer"></span>
+            <a class="button" href="new-entry.html">+ Nuovo ingresso</a>
             <a id="btn-csv" class="button ghost" href="/api/entries/present/csv">&#11015; Scarica CSV (presenti oggi)</a>
         </div>
 
@@ -72,63 +78,9 @@
         </div>
     </section>
 
-    <section id="form-section">
-        <div class="section-head">
-            <h2 id="form-title">Nuovo ingresso</h2>
-        </div>
-        <form id="entry-form" novalidate>
-            <input type="hidden" id="f-id">
-
-            <label>Targa *
-                <input type="text" id="f-plate" placeholder="AB123CD">
-            </label>
-            <label>Nome proprietario *
-                <input type="text" id="f-first">
-            </label>
-            <label>Cognome proprietario *
-                <input type="text" id="f-last">
-            </label>
-            <label>Telefono
-                <input type="text" id="f-phone">
-            </label>
-            <label>Email
-                <input type="text" id="f-email">
-            </label>
-            <label>Marca *
-                <input type="text" id="f-brand">
-            </label>
-            <label>Modello *
-                <input type="text" id="f-model">
-            </label>
-            <label>Anno di produzione
-                <input type="number" id="f-year">
-            </label>
-            <label>Data di ingresso (vuota = oggi)
-                <input type="date" id="f-entry">
-            </label>
-
-            <div class="form-buttons">
-                <button type="submit" id="btn-save">Salva ingresso</button>
-                <button type="button" id="btn-cancel" class="ghost hidden">Annulla modifica</button>
-            </div>
-        </form>
-    </section>
-
-    <section id="history-section">
-        <div class="section-head">
-            <h2>Storia di un veicolo</h2>
-        </div>
-        <div class="toolbar">
-            <label>Targa
-                <input type="text" id="history-plate" placeholder="AB123CD">
-            </label>
-            <button id="btn-history" type="button">Cerca</button>
-        </div>
-        <div id="history-result"></div>
-    </section>
-
 </main>
 
-<script src="app.js"></script>
+<script src="common.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

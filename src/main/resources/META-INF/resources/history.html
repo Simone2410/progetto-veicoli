@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Storico - Officina</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">&#128295;</div>
+        <div>
+            <h1>Officina</h1>
+            <p>Gestione dei veicoli in officina</p>
+        </div>
+        <nav class="nav">
+            <a href="index.html">&#128663; Presenti</a>
+            <a href="new-entry.html">&#128221; Nuovo ingresso</a>
+            <a href="history.html" class="active">&#128203; Storico</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+
+    <section>
+        <div class="section-head">
+            <h2>Storia di un veicolo</h2>
+        </div>
+        <div class="toolbar">
+            <label>Targa
+                <input type="text" id="history-plate" placeholder="AB123CD">
+            </label>
+            <button id="btn-history" type="button">Cerca</button>
+        </div>
+        <div id="history-result"></div>
+    </section>
+
+</main>
+
+<script src="common.js"></script>
+<script src="history.js"></script>
+</body>
+</html>
